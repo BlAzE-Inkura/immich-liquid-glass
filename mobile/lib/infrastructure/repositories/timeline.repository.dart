@@ -343,6 +343,22 @@ class TimelineRepository extends DatabaseAccessor<Drift> with $TimelineRepositor
     joinLocal: true,
   );
 
+  Future<List<BaseAsset>> lockedAssetsByIds(String ownerId, List<String> ids) async {
+    if (ids.isEmpty) {
+      return const [];
+    }
+    final rows =
+        await (_db.select(_db.remoteAssetEntity)..where(
+              (row) =>
+                  row.ownerId.equals(ownerId) &
+                  row.deletedAt.isNull() &
+                  row.visibility.equalsValue(AssetVisibility.locked) &
+                  row.id.isIn(ids),
+            ))
+            .get();
+    return rows.map((row) => row.toDto()).toList(growable: false);
+  }
+
   TimelineQuery locked(String userId, GroupAssetsBy groupBy) => _remoteQueryBuilder(
     filter: (row) =>
         row.deletedAt.isNull() & row.visibility.equalsValue(AssetVisibility.locked) & row.ownerId.equals(userId),

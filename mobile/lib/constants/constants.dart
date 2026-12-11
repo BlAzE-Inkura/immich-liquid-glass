@@ -44,7 +44,8 @@ const int kMinMonthsToEnableScrubberSnap = 12;
 
 const String kImmichAppStoreLink = "https://apps.apple.com/app/immich/id1613945652";
 const String kImmichPlayStoreLink = "https://play.google.com/store/apps/details?id=app.alextran.immich";
-const String kImmichLatestRelease = "https://github.com/immich-app/immich/releases/latest";
+/// Glass updates are published to this repository, including pre-releases.
+const String kImmichLatestRelease = "https://github.com/BlAzE-Inkura/immich-liquid-glass/releases";
 
 /// Optional login prefill. Empty unless the build passes
 /// `--dart-define=GLASS_DEFAULT_SERVER_URL=http://host:2283`.

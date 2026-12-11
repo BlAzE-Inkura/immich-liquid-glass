@@ -42,6 +42,7 @@ class ApiService {
   late TagsApi tagsApi;
   late PasskeysApi passkeysApi;
   late ConfigPublicApi configPublicApi;
+  late LockedFoldersApi lockedFoldersApi;
 
   ApiService() {
     // The below line ensures that the api clients are initialized when the service is instantiated
@@ -81,6 +82,7 @@ class ApiService {
     tagsApi = TagsApi(_apiClient);
     passkeysApi = PasskeysApi(_apiClient);
     configPublicApi = ConfigPublicApi(_apiClient);
+    lockedFoldersApi = LockedFoldersApi(_apiClient);
   }
 
   Future<String> resolveAndSetEndpoint(String serverUrl) async {

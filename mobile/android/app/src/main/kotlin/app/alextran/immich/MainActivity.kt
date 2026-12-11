@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.ext.SdkExtensions
+import android.view.WindowManager
+import io.flutter.plugin.common.MethodChannel
 import app.alextran.immich.background.BackgroundEngineLock
 import app.alextran.immich.background.BackgroundWorkerApiImpl
 import app.alextran.immich.background.BackgroundWorkerFgHostApi
@@ -33,6 +35,19 @@ class MainActivity : FlutterFragmentActivity() {
     super.configureFlutterEngine(flutterEngine)
     registerPlugins(this, flutterEngine)
     flutterEngine.plugins.add(PasskeyPlugin())
+    MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "immich_glass/secure").setMethodCallHandler { call, result ->
+      when (call.method) {
+        "enable" -> {
+          window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+          result.success(null)
+        }
+        "disable" -> {
+          window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+          result.success(null)
+        }
+        else -> result.notImplemented()
+      }
+    }
   }
 
   override fun onNewIntent(intent: Intent) {

@@ -4,6 +4,7 @@ import 'package:immich_mobile/constants/enums.dart';
 import 'package:immich_mobile/extensions/platform_extensions.dart';
 import 'package:immich_mobile/generated/translations.g.dart';
 import 'package:immich_mobile/presentation/actions/action.dart';
+import 'package:immich_mobile/presentation/pages/locked/move_to_folder_sheet.dart';
 import 'package:immich_mobile/providers/infrastructure/asset.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/toast.provider.dart';
 import 'package:immich_mobile/services/toast.service.dart';
@@ -99,6 +100,9 @@ class LockAction extends AssetActionBuilder {
           : ToastOption(onUndo: () => assetService.update(assetIds, visibility: const .some(.locked)));
       toastService.success(message, toast: toast);
       clearSelection();
+      if (shouldLock && context.mounted) {
+        await offerLockedFolderAfterLock(context, ref, assetIds);
+      }
     } catch (error, stack) {
       handleError(error, stack: stack, description: "Failed to update the locked folder for assets");
     }
