@@ -50,6 +50,27 @@ abstract class Segment {
 
   Widget builder(BuildContext context, int index);
 
+  /// Chronological asset index at the top of this sliver child.
+  int assetIndexForChild(int childIndex, int columnCount) {
+    if (childIndex <= firstIndex) {
+      return firstAssetIndex;
+    }
+    return firstAssetIndex + (childIndex - firstIndex - 1) * columnCount;
+  }
+
+  /// Sliver child that contains this chronological asset index.
+  int childIndexForAsset(int assetIndex, int columnCount) {
+    if (assetIndex <= firstAssetIndex || columnCount <= 0) {
+      return firstIndex;
+    }
+    final row = (assetIndex - firstAssetIndex) ~/ columnCount;
+    final child = firstIndex + 1 + row;
+    if (child > lastIndex) {
+      return lastIndex;
+    }
+    return child;
+  }
+
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {

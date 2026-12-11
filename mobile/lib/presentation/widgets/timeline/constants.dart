@@ -2,7 +2,9 @@ import 'dart:ui';
 
 const double kTimelineHeaderExtent = 80.0;
 const Size kTimelineFixedTileExtent = Size.square(256);
-const double kTimelineSpacing = 2.0;
+const double kTimelineSpacing = 5.0;
+const double kTimelineHorizontalMargin = 12.0;
+const double kGlassTabClearance = 96.0;
 const int kTimelineColumnCount = 3;
 
 const double kScrubberThumbHeight = 48.0;

@@ -9,10 +9,12 @@ import 'package:immich_mobile/domain/models/timeline.model.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/extensions/datetime_extensions.dart';
 import 'package:immich_mobile/extensions/theme_extensions.dart';
+import 'package:immich_mobile/presentation/widgets/timeline/mosaic/layout.dart';
 import 'package:immich_mobile/providers/haptic_feedback.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/readonly_mode.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/timeline.provider.dart';
 import 'package:immich_mobile/providers/timeline/multiselect.provider.dart';
+import 'package:immich_mobile/theme/glass_tokens.dart';
 
 class TimelineHeader extends HookWidget {
   final Bucket bucket;
@@ -32,11 +34,6 @@ class TimelineHeader extends HookWidget {
     final formatter = date.year == DateTime.now().year
         ? DateFormat.MMMM(resolvedDateTimeLocale())
         : DateFormat.yMMMM(resolvedDateTimeLocale());
-    return formatter.format(date);
-  }
-
-  String _formatDay(DateTime date) {
-    final formatter = DateFormat.yMMMEd(resolvedDateTimeLocale());
     return formatter.format(date);
   }
 
@@ -72,17 +69,64 @@ class TimelineHeader extends HookWidget {
             if (isDayHeader)
               Row(
                 children: [
-                  Text(
-                    toBeginningOfSentenceCase(_formatDay(date)),
-                    style: context.textTheme.labelLarge?.copyWith(fontSize: 15),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          glassDayTitle(date, languageCode: Localizations.localeOf(context).languageCode),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: GlassTokens.of(context).fontFamily,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                            color: GlassTokens.of(context).onGlass,
+                          ),
+                        ),
+                        _DayMeta(bucket: bucket, assetOffset: assetOffset),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
                   _BulkSelectIconButton(bucket: bucket, assetOffset: assetOffset),
                 ],
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DayMeta extends ConsumerWidget {
+  const _DayMeta({required this.bucket, required this.assetOffset});
+
+  final Bucket bucket;
+  final int assetOffset;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    String? city;
+    final service = ref.watch(timelineServiceProvider);
+    if (service.hasRange(assetOffset, bucket.assetCount)) {
+      for (final asset in service.getAssets(assetOffset, bucket.assetCount)) {
+        if (asset is RemoteAssetExif) {
+          final name = asset.exifInfo.city;
+          if (name != null && name.isNotEmpty) {
+            city = name;
+            break;
+          }
+        }
+      }
+    }
+    final language = Localizations.localeOf(context).languageCode;
+    final count = glassAssetCountLabel(bucket.assetCount, language);
+    return Text(
+      city == null ? count : '$city · $count',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: GlassTokens.of(context).mono(context, size: 12),
     );
   }
 }

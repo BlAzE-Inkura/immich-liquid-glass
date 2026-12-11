@@ -211,10 +211,8 @@ class _SliverTimelineState extends ConsumerState<_SliverTimeline> with WidgetsBi
     asyncSegments.whenData((segments) {
       final targetSegment = segments.lastWhereOrNull((segment) => segment.firstAssetIndex <= _restoreAssetIndex!);
       if (targetSegment != null) {
-        final assetIndexInSegment = _restoreAssetIndex! - targetSegment.firstAssetIndex;
         final newColumnCount = ref.read(timelineArgsProvider).columnCount;
-        final rowIndexInSegment = (assetIndexInSegment / newColumnCount).floor();
-        final targetRowIndex = targetSegment.firstIndex + 1 + rowIndexInSegment;
+        final targetRowIndex = targetSegment.childIndexForAsset(_restoreAssetIndex!, newColumnCount);
         final targetOffset = targetSegment.indexToLayoutOffset(targetRowIndex);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
@@ -236,14 +234,8 @@ class _SliverTimelineState extends ConsumerState<_SliverTimeline> with WidgetsBi
     int? targetAssetIndex;
     if (segment != null) {
       final rowIndex = segment.getMinChildIndexForScrollOffset(currentOffset);
-      if (rowIndex > segment.firstIndex) {
-        final rowIndexInSegment = rowIndex - (segment.firstIndex + 1);
-        final assetsPerRow = ref.read(timelineArgsProvider).columnCount;
-        final assetIndexInSegment = rowIndexInSegment * assetsPerRow;
-        targetAssetIndex = segment.firstAssetIndex + assetIndexInSegment;
-      } else {
-        targetAssetIndex = segment.firstAssetIndex;
-      }
+      final assetsPerRow = ref.read(timelineArgsProvider).columnCount;
+      targetAssetIndex = segment.assetIndexForChild(rowIndex, assetsPerRow);
     }
     return targetAssetIndex;
   }
@@ -364,8 +356,15 @@ class _SliverTimelineState extends ConsumerState<_SliverTimeline> with WidgetsBi
                 final topPadding = context.padding.top + (widget.appBar == null ? 0 : kToolbarHeight) + 10;
 
                 const bottomSheetOpenModifier = 120.0;
-                final contentBottomPadding =
-                    context.padding.bottom + (isMultiSelectEnabled ? bottomSheetOpenModifier : 0);
+                final gestureInset = MediaQuery.viewPaddingOf(context).bottom;
+                final paddingInset = MediaQuery.paddingOf(context).bottom;
+                final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+                final capsuleClearance = landscape
+                    ? paddingInset
+                    : (paddingInset > gestureInset ? paddingInset : gestureInset + kGlassTabClearance);
+                final contentBottomPadding = isMultiSelectEnabled
+                    ? context.padding.bottom + bottomSheetOpenModifier
+                    : capsuleClearance;
                 final scrubberBottomPadding = contentBottomPadding + kScrubberThumbHeight;
 
                 return TimelinePinchZoom(

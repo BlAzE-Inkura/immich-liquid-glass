@@ -5,7 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/domain/models/timeline.model.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/constants.dart';
-import 'package:immich_mobile/presentation/widgets/timeline/fixed/segment_builder.dart';
+import 'package:immich_mobile/presentation/widgets/timeline/mosaic/segment_builder.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/segment.model.dart';
 import 'package:immich_mobile/providers/infrastructure/settings.provider.dart';
 import 'package:immich_mobile/providers/infrastructure/timeline.provider.dart';
@@ -72,14 +72,15 @@ final timelineSegmentProvider = StreamProvider.autoDispose<List<Segment>>((ref) 
   final (maxWidth, columnCount, spacing, groupByArg) = ref.watch(
     timelineArgsProvider.select((args) => (args.maxWidth, args.columnCount, args.spacing, args.groupBy)),
   );
-  final availableTileWidth = maxWidth - (spacing * (columnCount - 1));
-  final tileExtent = math.max(0, availableTileWidth) / columnCount;
+  final contentWidth = math.max(0.0, maxWidth - (2 * kTimelineHorizontalMargin));
+  final availableTileWidth = contentWidth - (spacing * (columnCount - 1));
+  final tileExtent = columnCount <= 0 ? 0.0 : math.max(0.0, availableTileWidth) / columnCount;
 
   final groupBy = groupByArg ?? ref.watch(appConfigProvider.select((config) => config.timeline.groupAssetsBy));
 
   final timelineService = ref.watch(timelineServiceProvider);
   yield* timelineService.watchBuckets().map((buckets) {
-    return FixedSegmentBuilder(
+    return MosaicSegmentBuilder(
       buckets: buckets,
       tileHeight: tileExtent,
       columnCount: columnCount,

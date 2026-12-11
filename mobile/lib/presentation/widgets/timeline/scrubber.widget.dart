@@ -2,19 +2,17 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:immich_mobile/theme/glass_tokens.dart';
-import 'package:immich_mobile/widgets/glass/glass_surface.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:immich_mobile/constants/constants.dart';
 import 'package:immich_mobile/domain/models/timeline.model.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/extensions/datetime_extensions.dart';
-import 'package:immich_mobile/extensions/theme_extensions.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/constants.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/segment.model.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/timeline.state.dart';
 import 'package:immich_mobile/providers/haptic_feedback.provider.dart';
+import 'package:immich_mobile/theme/glass_tokens.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
 part 'scrubber.widget.freezed.dart';
@@ -96,7 +94,6 @@ class ScrubberState extends ConsumerState<Scrubber> with TickerProviderStateMixi
 
   late AnimationController _thumbAnimationController;
   Timer? _fadeOutTimer;
-  late Animation<double> _thumbAnimation;
 
   late AnimationController _labelAnimationController;
   late Animation<double> _labelAnimation;
@@ -119,7 +116,6 @@ class ScrubberState extends ConsumerState<Scrubber> with TickerProviderStateMixi
     _isDragging = false;
     _segments = _buildSegments(layoutSegments: widget.layoutSegments, timelineHeight: _scrubberHeight);
     _thumbAnimationController = AnimationController(vsync: this, duration: kTimelineScrubberFadeInDuration);
-    _thumbAnimation = CurvedAnimation(parent: _thumbAnimationController, curve: Curves.fastEaseInToSlowEaseOut);
     _labelAnimationController = AnimationController(vsync: this, duration: kTimelineScrubberFadeInDuration);
     _monthCount = getMonthCount();
 
@@ -154,6 +150,7 @@ class ScrubberState extends ConsumerState<Scrubber> with TickerProviderStateMixi
     _fadeOutTimer?.cancel();
     _fadeOutTimer = Timer(kTimelineScrubberFadeOutDuration, () {
       unawaited(_thumbAnimationController.reverse());
+      unawaited(_labelAnimationController.reverse());
       _fadeOutTimer = null;
     });
   }
@@ -177,8 +174,8 @@ class ScrubberState extends ConsumerState<Scrubber> with TickerProviderStateMixi
     setState(() {
       if (notification is ScrollUpdateNotification) {
         _thumbTopOffset = _currentOffset;
-        if (_labelAnimation.status != AnimationStatus.reverse) {
-          unawaited(_labelAnimationController.reverse());
+        if (_labelAnimation.status != AnimationStatus.forward) {
+          unawaited(_labelAnimationController.forward());
         }
         if (_thumbAnimationController.status != AnimationStatus.forward) {
           unawaited(_thumbAnimationController.forward());
@@ -358,17 +355,42 @@ class ScrubberState extends ConsumerState<Scrubber> with TickerProviderStateMixi
               isDragging: _isDragging,
             ),
           ),
+          PositionedDirectional(
+            top: widget.topPadding,
+            bottom: widget.bottomPadding,
+            end: 0,
+            width: 36,
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onVerticalDragStart: _onDragStart,
+              onVerticalDragUpdate: _onDragUpdate,
+              onVerticalDragEnd: _onDragEnd,
+              child: const Align(
+                alignment: Alignment.centerRight,
+                child: Padding(padding: EdgeInsets.only(right: 6), child: _ContinuousRail()),
+              ),
+            ),
+          ),
           if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0)
             PositionedDirectional(
-              top: _thumbTopOffset + widget.topPadding,
-              end: 0,
-              child: RepaintBoundary(
-                child: GestureDetector(
-                  onVerticalDragStart: _onDragStart,
-                  onVerticalDragUpdate: _onDragUpdate,
-                  onVerticalDragEnd: _onDragEnd,
-                  child: _Scrubber(thumbAnimation: _thumbAnimation, labelAnimation: _labelAnimation, label: label),
+              top: _thumbTopOffset + widget.topPadding - 4,
+              end: 8,
+              child: IgnorePointer(
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: GlassTokens.of(ctx).cyan, shape: BoxShape.circle),
                 ),
+              ),
+            ),
+          if (_scrollController.hasClients && _scrollController.position.maxScrollExtent > 0 && label != null)
+            PositionedDirectional(
+              top: _thumbTopOffset + widget.topPadding,
+              end: 28,
+              child: _ScrollLabel(
+                label: label,
+                backgroundColor: GlassTokens.of(ctx).background.withValues(alpha: 0.72),
+                animation: _labelAnimation,
               ),
             ),
         ],
@@ -478,129 +500,26 @@ class _ScrollLabel extends StatelessWidget {
   }
 }
 
-class _Scrubber extends StatelessWidget {
-  final Text? label;
-  final Animation<double> thumbAnimation;
-  final Animation<double> labelAnimation;
-
-  const _Scrubber({this.label, required this.thumbAnimation, required this.labelAnimation});
+class _ContinuousRail extends StatelessWidget {
+  const _ContinuousRail();
 
   @override
   Widget build(BuildContext context) {
-    final tokens = GlassTokens.of(context);
-    return _SlideFadeTransition(
-      animation: thumbAnimation,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          if (label != null)
-            _ScrollLabel(
-              label: label!,
-              backgroundColor: tokens.background.withValues(alpha: 0.72),
-              animation: labelAnimation,
-            ),
-          const _GlassRail(),
-        ],
-      ),
-    );
-  }
-}
-
-class _GlassRail extends StatelessWidget {
-  const _GlassRail();
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = GlassTokens.of(context);
-    return SizedBox(
-      width: 18,
-      height: 72,
-      child: GlassSurface(
-        radius: 9,
-        blur: false,
-        child: Center(
-          child: Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(color: tokens.cyan, shape: BoxShape.circle),
-          ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: isDark ? 0.10 : 0.55),
+            Colors.white.withValues(alpha: isDark ? 0.05 : 0.32),
+          ],
         ),
+        border: Border.all(color: Colors.white.withValues(alpha: isDark ? 0.16 : 0.45), width: 0.6),
       ),
-    );
-  }
-}
-
-class _CircularThumb extends StatelessWidget {
-  final Color backgroundColor;
-
-  const _CircularThumb(this.backgroundColor);
-
-  @override
-  Widget build(BuildContext context) {
-    return CustomPaint(
-      foregroundPainter: const _ArrowPainter(Colors.white),
-      child: Material(
-        elevation: 4.0,
-        color: backgroundColor,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(kScrubberThumbHeight),
-          bottomLeft: Radius.circular(kScrubberThumbHeight),
-          topRight: Radius.circular(4.0),
-          bottomRight: Radius.circular(4.0),
-        ),
-        child: Container(
-          constraints: BoxConstraints.tight(const Size(kScrubberThumbHeight * 0.6, kScrubberThumbHeight)),
-        ),
-      ),
-    );
-  }
-}
-
-class _ArrowPainter extends CustomPainter {
-  final Color color;
-
-  const _ArrowPainter(this.color);
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    const width = 12.0;
-    const height = 8.0;
-    final baseX = size.width / 2;
-    final baseY = size.height / 2;
-
-    canvas.drawPath(_trianglePath(Offset(baseX, baseY - 2.0), width, height, true), paint);
-    canvas.drawPath(_trianglePath(Offset(baseX, baseY + 2.0), width, height, false), paint);
-  }
-
-  static Path _trianglePath(Offset o, double width, double height, bool isUp) {
-    return Path()
-      ..moveTo(o.dx, o.dy)
-      ..lineTo(o.dx + width, o.dy)
-      ..lineTo(o.dx + (width / 2), isUp ? o.dy - height : o.dy + height)
-      ..close();
-  }
-}
-
-class _SlideFadeTransition extends StatelessWidget {
-  final Animation<double> _animation;
-  final Widget _child;
-
-  const _SlideFadeTransition({required this._animation, required this._child});
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) => _animation.value == 0.0 ? const SizedBox() : child!,
-      child: SlideTransition(
-        position: Tween(begin: const Offset(0.3, 0.0), end: Offset.zero).animate(_animation),
-        child: FadeTransition(opacity: _animation, child: _child),
-      ),
+      child: const SizedBox(width: 8),
     );
   }
 }

@@ -10,6 +10,7 @@ import 'package:immich_mobile/domain/services/timeline.service.dart';
 import 'package:immich_mobile/extensions/build_context_extensions.dart';
 import 'package:immich_mobile/presentation/widgets/asset_viewer/asset_viewer.page.dart';
 import 'package:immich_mobile/presentation/widgets/images/thumbnail_tile.widget.dart';
+import 'package:immich_mobile/presentation/widgets/timeline/constants.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/fixed/row.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/header.widget.dart';
 import 'package:immich_mobile/presentation/widgets/timeline/segment.model.dart';
@@ -136,7 +137,10 @@ class _FixedSegmentRow extends ConsumerWidget {
   }
 
   Widget _buildPlaceholder(BuildContext context) {
-    return SegmentBuilder.buildPlaceholder(context, assetCount, size: Size.square(tileHeight), spacing: spacing);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: kTimelineHorizontalMargin),
+      child: SegmentBuilder.buildPlaceholder(context, assetCount, size: Size.square(tileHeight), spacing: spacing),
+    );
   }
 
   Widget _buildAssetRow(
@@ -179,7 +183,7 @@ class _FixedSegmentRow extends ConsumerWidget {
         TimelineAssetIndexWrapper(
           assetIndex: assetIndex + i,
           segmentIndex: 0, // For simplicity, using 0 for now
-          child: _AssetTileWidget(
+          child: TimelineAssetTile(
             key: ValueKey(Object.hash(assets[i].heroTag, assetIndex + i, timelineService.hashCode)),
             asset: assets[i],
             assetIndex: assetIndex + i,
@@ -189,12 +193,15 @@ class _FixedSegmentRow extends ConsumerWidget {
     ];
 
     return TimelineDragRegion(
-      child: TimelineRow(
-        height: tileHeight,
-        widths: widths,
-        spacing: spacing,
-        textDirection: Directionality.of(context),
-        children: children,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: kTimelineHorizontalMargin),
+        child: TimelineRow(
+          height: tileHeight,
+          widths: widths,
+          spacing: spacing,
+          textDirection: Directionality.of(context),
+          children: children,
+        ),
       ),
     );
   }
@@ -226,12 +233,19 @@ class _DeferredRowLoaderState extends ConsumerState<_DeferredRowLoader> {
   }
 }
 
-class _AssetTileWidget extends ConsumerWidget {
+class TimelineAssetTile extends ConsumerWidget {
   final BaseAsset asset;
   final int assetIndex;
   final Size size;
+  final Size? forcedRemoteSize;
 
-  const _AssetTileWidget({super.key, required this.asset, required this.assetIndex, required this.size});
+  const TimelineAssetTile({
+    super.key,
+    required this.asset,
+    required this.assetIndex,
+    required this.size,
+    this.forcedRemoteSize,
+  });
 
   Future _handleOnTap(
     BuildContext ctx,
@@ -292,7 +306,7 @@ class _AssetTileWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final remoteSize = size * MediaQuery.devicePixelRatioOf(context);
+    final remoteSize = forcedRemoteSize ?? size * MediaQuery.devicePixelRatioOf(context);
 
     final heroOffset = TabsRouterScope.of(context)?.controller.activeIndex ?? 0;
 
