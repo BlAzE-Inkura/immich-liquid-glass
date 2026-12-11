@@ -43,6 +43,8 @@ on:
       FASTLANE_TEAM_ID:
         required: true
   pull_request:
+    branches-ignore:
+      - 'glass/**'
   push:
     branches: [main, 'release/*']
 

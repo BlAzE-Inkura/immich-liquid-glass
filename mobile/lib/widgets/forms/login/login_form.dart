@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart' hide Store;
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:immich_mobile/constants/constants.dart';
 import 'package:immich_mobile/data/store/passkey.dart';
 import 'package:immich_mobile/domain/models/store.model.dart';
 import 'package:immich_mobile/entities/store.entity.dart';
@@ -173,10 +174,10 @@ class LoginForm extends HookConsumerWidget {
     }
 
     useEffect(() {
-      final serverUrl = getServerUrl();
-      if (serverUrl != null) {
-        serverEndpointController.text = serverUrl;
-      }
+      final savedServerUrl = getServerUrl();
+      serverEndpointController.text = (savedServerUrl != null && savedServerUrl.isNotEmpty)
+          ? savedServerUrl
+          : kGlassDefaultServerUrl;
       return null;
     }, []);
 

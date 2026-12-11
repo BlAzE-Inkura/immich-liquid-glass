@@ -16,6 +16,7 @@ import 'package:immich_mobile/providers/infrastructure/readonly_mode.provider.da
 import 'package:immich_mobile/providers/search/search_input_focus.provider.dart';
 import 'package:immich_mobile/providers/tab.provider.dart';
 import 'package:immich_mobile/routing/router.dart';
+import 'package:immich_mobile/widgets/common/liquid_glass_bar.dart';
 
 @RoutePage()
 class TabShellPage extends ConsumerStatefulWidget {
@@ -58,21 +59,27 @@ class _TabShellPageState extends ConsumerState<TabShellPage> {
     ];
 
     Widget navigationRail(TabsRouter tabsRouter) {
-      return NavigationRail(
-        destinations: navigationDestinations
-            .map(
-              (e) => NavigationRailDestination(
-                icon: e.icon,
-                label: Text(e.label),
-                selectedIcon: e.selectedIcon,
-                disabled: !e.enabled,
-              ),
-            )
-            .toList(),
-        onDestinationSelected: (index) => _onNavigationSelected(tabsRouter, index, ref),
-        selectedIndex: tabsRouter.activeIndex,
-        labelType: NavigationRailLabelType.all,
-        groupAlignment: 0.0,
+      final isDark = Theme.of(context).brightness == Brightness.dark;
+      return LiquidGlassBar(
+        highlight: LiquidGlassHighlight.end,
+        child: NavigationRail(
+          backgroundColor: Colors.transparent,
+          indicatorColor: isDark ? const Color(0x38FFFFFF) : const Color(0xCCFFFFFF),
+          destinations: navigationDestinations
+              .map(
+                (e) => NavigationRailDestination(
+                  icon: e.icon,
+                  label: Text(e.label),
+                  selectedIcon: e.selectedIcon,
+                  disabled: !e.enabled,
+                ),
+              )
+              .toList(),
+          onDestinationSelected: (index) => _onNavigationSelected(tabsRouter, index, ref),
+          selectedIndex: tabsRouter.activeIndex,
+          labelType: NavigationRailLabelType.all,
+          groupAlignment: 0.0,
+        ),
       );
     }
 
@@ -86,6 +93,7 @@ class _TabShellPageState extends ConsumerState<TabShellPage> {
           canPop: tabsRouter.activeIndex == 0,
           onPopInvokedWithResult: (didPop, _) => !didPop ? tabsRouter.setActiveIndex(0) : null,
           child: Scaffold(
+            extendBody: true,
             resizeToAvoidBottomInset: false,
             body: isScreenLandscape
                 ? Row(
@@ -173,10 +181,21 @@ class _BottomNavigationBarState extends ConsumerState<_BottomNavigationBar> {
       return const SizedBox.shrink();
     }
 
-    return NavigationBar(
-      selectedIndex: widget.tabsRouter.activeIndex,
-      onDestinationSelected: (index) => _onNavigationSelected(widget.tabsRouter, index, ref),
-      destinations: widget.destinations,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    // 80dp keeps the four tabs inside the thumb zone on a tall phone.
+    return LiquidGlassBar(
+      child: NavigationBar(
+        selectedIndex: widget.tabsRouter.activeIndex,
+        onDestinationSelected: (index) => _onNavigationSelected(widget.tabsRouter, index, ref),
+        destinations: widget.destinations.cast<NavigationDestination>(),
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
+        elevation: 0,
+        height: 80,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        indicatorColor: isDark ? const Color(0x38FFFFFF) : const Color(0xCCFFFFFF),
+      ),
     );
   }
 }

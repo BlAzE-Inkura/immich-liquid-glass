@@ -46,6 +46,11 @@ const String kImmichAppStoreLink = "https://apps.apple.com/app/immich/id16139456
 const String kImmichPlayStoreLink = "https://play.google.com/store/apps/details?id=app.alextran.immich";
 const String kImmichLatestRelease = "https://github.com/immich-app/immich/releases/latest";
 
+/// Optional login prefill. Empty unless the build passes
+/// `--dart-define=GLASS_DEFAULT_SERVER_URL=http://host:2283`.
+/// An empty value makes the first start ask for the server, like upstream.
+const String kGlassDefaultServerUrl = String.fromEnvironment('GLASS_DEFAULT_SERVER_URL', defaultValue: '');
+
 const int kPhotoTabIndex = 0;
 const int kSearchTabIndex = 1;
 const int kAlbumTabIndex = 2;

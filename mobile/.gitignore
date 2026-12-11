@@ -57,9 +57,12 @@ app.*.map.json
 /android/app/release
 android/app/.cxx
 
-# Fastlane
+# Fastlane and release signing. Never commit these.
 ios/fastlane/report.xml
 android/immich-play-store-key.json
+android/key.jks
+android/glass-release.p12
+android/key.properties
 
 # Isar
 default.isar

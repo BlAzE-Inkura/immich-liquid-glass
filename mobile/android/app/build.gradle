@@ -37,12 +37,12 @@ android {
   }
 
   defaultConfig {
-    applicationId "app.alextran.immich"
+    applicationId "com.blaze.immichglass"
     minSdk = 26
     targetSdk = flutter.targetSdkVersion
     versionCode flutter.versionCode
     versionName flutter.versionName
-    resValue "string", "app_name", "Immich"
+    resValue "string", "app_name", "Immich Glass"
     buildConfigField "boolean", "PASSKEYS", "true"
   }
 
@@ -51,10 +51,16 @@ android {
       def keyAliasVal = System.getenv("ALIAS")
       def keyPasswordVal = System.getenv("ANDROID_KEY_PASSWORD")
       def storePasswordVal = System.getenv("ANDROID_STORE_PASSWORD")
+      def glassSigning = System.getenv("GLASS_REQUIRE_RELEASE_SIGNING") == "true"
 
+      if (glassSigning) {
+        storeType "PKCS12"
+        storeFile file("../glass-release.p12")
+      } else {
+        storeFile file("../key.jks").exists() ? file("../key.jks") : file(keystoreProperties['storeFile'] ?: '../key.jks')
+      }
       keyAlias keyAliasVal ?: keystoreProperties['keyAlias']
       keyPassword keyPasswordVal ?: keystoreProperties['keyPassword']
-      storeFile file("../key.jks").exists() ? file("../key.jks") : file(keystoreProperties['storeFile'] ?: '../key.jks')
       storePassword storePasswordVal ?: keystoreProperties['storePassword']
     }
   }
@@ -66,7 +72,12 @@ android {
     }
 
     release {
-      def hasKeystore = file("../key.jks").exists() && file("../key.jks").length() > 0
+      def requireReleaseSigning = System.getenv("GLASS_REQUIRE_RELEASE_SIGNING") == "true"
+      def keystoreFile = requireReleaseSigning ? file("../glass-release.p12") : file("../key.jks")
+      def hasKeystore = keystoreFile.exists() && keystoreFile.length() > 0
+      if (requireReleaseSigning && !hasKeystore) {
+        throw new GradleException("Glass release signing required but android/glass-release.p12 is missing")
+      }
       signingConfig hasKeystore ? signingConfigs.release : signingConfigs.debug
       proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 

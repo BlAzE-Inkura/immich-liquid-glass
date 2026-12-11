@@ -716,6 +716,7 @@ class SearchPage extends HookConsumerWidget {
             const _SearchSuggestions()
           else
             _SearchResultGrid(onScrollEnd: () => loadMoreSearchResults()),
+          SliverPadding(padding: EdgeInsets.only(bottom: context.padding.bottom)),
         ],
       ),
     );
