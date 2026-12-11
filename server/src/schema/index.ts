@@ -18,6 +18,7 @@ import {
   f_unaccent,
   immich_uuid_v7,
   ll_to_earth_public,
+  locked_folder_asset_on_unlock,
   memory_asset_delete_audit,
   memory_delete_audit,
   partner_delete_audit,
@@ -57,6 +58,8 @@ import { FaceSearchTable } from 'src/schema/tables/face-search.table.js';
 import { GeodataPlacesTable } from 'src/schema/tables/geodata-places.table.js';
 import { IntegrityReportTable } from 'src/schema/tables/integrity-report.table.js';
 import { LibraryTable } from 'src/schema/tables/library.table.js';
+import { LockedFolderAssetTable } from 'src/schema/tables/locked-folder-asset.table.js';
+import { LockedFolderTable } from 'src/schema/tables/locked-folder.table.js';
 import { MemoryAssetAuditTable } from 'src/schema/tables/memory-asset-audit.table.js';
 import { MemoryAssetTable } from 'src/schema/tables/memory-asset.table.js';
 import { MemoryAuditTable } from 'src/schema/tables/memory-audit.table.js';
@@ -132,6 +135,8 @@ export class ImmichDatabase {
     GeodataPlacesTable,
     IntegrityReportTable,
     LibraryTable,
+    LockedFolderTable,
+    LockedFolderAssetTable,
     MemoryTable,
     MemoryAuditTable,
     MemoryAssetTable,
@@ -175,6 +180,7 @@ export class ImmichDatabase {
 
   functions = [
     immich_uuid_v7,
+    locked_folder_asset_on_unlock,
     updated_at,
     f_concat_ws,
     f_unaccent,
@@ -251,6 +257,9 @@ export interface DB {
   integrity_report: IntegrityReportTable;
 
   library: LibraryTable;
+
+  locked_folder: LockedFolderTable;
+  locked_folder_asset: LockedFolderAssetTable;
 
   memory: MemoryTable;
   memory_audit: MemoryAuditTable;

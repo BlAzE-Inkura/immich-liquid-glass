@@ -1277,6 +1277,7 @@ export enum ApiTag {
   Integrity = 'Integrity (admin)',
   Jobs = 'Jobs',
   Libraries = 'Libraries',
+  LockedFolders = 'Locked folders',
   Maintenance = 'Maintenance (admin)',
   Map = 'Map',
   Memories = 'Memories',

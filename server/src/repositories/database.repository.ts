@@ -388,7 +388,41 @@ export class DatabaseRepository {
 
     const migrator = this.createMigrator();
 
-    const { error, results = [] } = await migrator.migrateToLatest();
+    // migrateToLatest wraps every pending migration in one transaction.
+    // PostgreSQL then rejects a later use of an enum value added in that same
+    // transaction ("unsafe use of new value"). One migration per transaction
+    // matches an upgrade, where earlier migrations are already committed.
+    const results = [];
+    for (;;) {
+      const { error, results: stepResults = [] } = await migrator.migrateUp();
+      if (error) {
+        for (const result of stepResults) {
+          if (result.status === 'Success') {
+            this.logger.log(`Migration "${result.migrationName}" succeeded`);
+          } else if (result.status === 'Error') {
+            this.logger.warn(`Migration "${result.migrationName}" failed`);
+          }
+        }
+        this.logger.error(`Migrations failed: ${error}`);
+
+        const missing =
+          error instanceof Error ? error.message.match(/previously executed migration (.+) is missing/u) : null;
+        if (missing) {
+          throw new Error(
+            `Migration "${missing[1]}" was already applied to this database but is not in this version of Immich (${serverVersion}). ` +
+              `This usually means the database was migrated by a newer version. Downgrades are not supported.`,
+            { cause: error },
+          );
+        }
+
+        throw error;
+      }
+
+      if (stepResults.length === 0) {
+        break;
+      }
+      results.push(...stepResults);
+    }
 
     for (const result of results) {
       if (result.status === 'Success') {
@@ -396,22 +430,6 @@ export class DatabaseRepository {
       } else if (result.status === 'Error') {
         this.logger.warn(`Migration "${result.migrationName}" failed`);
       }
-    }
-
-    if (error) {
-      this.logger.error(`Migrations failed: ${error}`);
-
-      const missing =
-        error instanceof Error ? error.message.match(/previously executed migration (.+) is missing/u) : null;
-      if (missing) {
-        throw new Error(
-          `Migration "${missing[1]}" was already applied to this database but is not in this version of Immich (${serverVersion}). ` +
-            `This usually means the database was migrated by a newer version. Downgrades are not supported.`,
-          { cause: error },
-        );
-      }
-
-      throw error;
     }
 
     this.logger.log('Finished running migrations');

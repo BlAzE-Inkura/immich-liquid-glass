@@ -5,9 +5,6 @@ on:
   push:
     branches:
       - 'glass/**'
-  pull_request:
-    branches:
-      - 'glass/**'
 
 concurrency:
   group: glass-apk-${{ github.ref }}
@@ -200,6 +197,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          BEFORE="${{ github.event.before }}"
+          if [ -n "${BEFORE}" ] && [ "${BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            git fetch --no-tags --depth=1 origin "${BEFORE}"
+            if ! git diff --name-only "${BEFORE}" "${GITHUB_SHA}" | grep -q '^mobile/'; then
+              echo "No mobile changes in this push; existing APK releases stay as they are."
+              exit 0
+            fi
+          fi
           SRC="mobile/build/app/outputs/flutter-apk/app-release.apk"
           test -f "$SRC"
           cp "$SRC" "$RUNNER_TEMP/immich-glass-arm64.apk"

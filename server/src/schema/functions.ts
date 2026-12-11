@@ -381,6 +381,18 @@ export const asset_edit_audit = registerFunction({
     END`,
 });
 
+export const locked_folder_asset_on_unlock = registerFunction({
+  name: 'locked_folder_asset_on_unlock',
+  returnType: 'TRIGGER',
+  language: 'PLPGSQL',
+  body: `
+    BEGIN
+      DELETE FROM locked_folder_asset WHERE "assetId" = NEW.id;
+      UPDATE locked_folder SET "coverAssetId" = NULL WHERE "coverAssetId" = NEW.id;
+      RETURN NULL;
+    END`,
+});
+
 export const asset_ocr_delete_audit = registerFunction({
   name: 'asset_ocr_delete_audit',
   returnType: 'TRIGGER',
