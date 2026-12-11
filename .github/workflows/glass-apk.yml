@@ -37,7 +37,7 @@ jobs:
           [ -z "${GLASS_KEY_ALIAS:-}" ] && missing+=(GLASS_KEY_ALIAS)
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "Glass APK signing secrets are missing: ${missing[*]}"
-            echo "Create them on BlAzE-Inkura/immich-glass. This workflow does not fall back to a debug keystore."
+            echo "Create them on BlAzE-Inkura/immich-liquid-glass. This workflow does not fall back to a debug keystore."
             exit 1
           fi
 
@@ -163,13 +163,14 @@ jobs:
           [ -z "${GLASS_KEY_ALIAS:-}" ] && missing+=(GLASS_KEY_ALIAS)
           if [ "${#missing[@]}" -gt 0 ]; then
             echo "Glass APK signing secrets are missing: ${missing[*]}"
-            echo "Create them on BlAzE-Inkura/immich-glass. This workflow does not fall back to a debug keystore."
+            echo "Create them on BlAzE-Inkura/immich-liquid-glass. This workflow does not fall back to a debug keystore."
             exit 1
           fi
           umask 077
           printf '%s' "$GLASS_KEYSTORE_BASE64" | base64 -d > android/glass-release.p12
-          # Stay above the already published 3040299 and rise with every run.
-          BUILD_NUMBER=$((3040300 + GITHUB_RUN_NUMBER))
+          # Run numbers in this repository start at 1. 3040400 plus the
+          # run number stays above the installed versionCode 3040335.
+          BUILD_NUMBER=$((3040400 + GITHUB_RUN_NUMBER))
           echo "versionCode=${BUILD_NUMBER}"
           df -h
           yes | flutter doctor --android-licenses >/dev/null || true
@@ -207,8 +208,8 @@ jobs:
           fi
           SRC="mobile/build/app/outputs/flutter-apk/app-release.apk"
           test -f "$SRC"
-          cp "$SRC" "$RUNNER_TEMP/immich-glass-arm64.apk"
-          sha256sum "$RUNNER_TEMP/immich-glass-arm64.apk"
+          cp "$SRC" "$RUNNER_TEMP/immich-liquid-glass-arm64.apk"
+          sha256sum "$RUNNER_TEMP/immich-liquid-glass-arm64.apk"
           if [ "${GITHUB_REF_NAME}" = "glass/locked-2" ]; then
             TAG=glass-locked-3
           elif [ "${GITHUB_REF_NAME}" = "glass/design-3" ]; then
@@ -222,10 +223,10 @@ jobs:
           fi
           NOTES="Rolling arm64 release-signed APK from ${GITHUB_SHA} (${TAG})."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$RUNNER_TEMP/immich-glass-arm64.apk" --clobber
+            gh release upload "$TAG" "$RUNNER_TEMP/immich-liquid-glass-arm64.apk" --clobber
             gh release edit "$TAG" --prerelease --latest=false --title "Immich Glass arm64" --notes "$NOTES"
           else
-            gh release create "$TAG" "$RUNNER_TEMP/immich-glass-arm64.apk" \
+            gh release create "$TAG" "$RUNNER_TEMP/immich-liquid-glass-arm64.apk" \
               --prerelease \
               --latest=false \
               --target "$GITHUB_SHA" \

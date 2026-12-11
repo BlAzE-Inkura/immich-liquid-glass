@@ -29,7 +29,8 @@ class ServerUpdateNotification extends HookConsumerWidget {
         if (Platform.isIOS) {
           url = kImmichAppStoreLink;
         } else if (Platform.isAndroid) {
-          url = kImmichPlayStoreLink;
+          // Glass is not the Play Store app. Updates come from this repo.
+          url = kImmichLatestRelease;
         } else {
           // Fallback to latest release for other/unknown platforms
           url = kImmichLatestRelease;
