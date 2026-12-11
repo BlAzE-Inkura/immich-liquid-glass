@@ -204,7 +204,9 @@ jobs:
           test -f "$SRC"
           cp "$SRC" "$RUNNER_TEMP/immich-glass-arm64.apk"
           sha256sum "$RUNNER_TEMP/immich-glass-arm64.apk"
-          if [ "${GITHUB_REF_NAME}" = "glass/design-1" ]; then
+          if [ "${GITHUB_REF_NAME}" = "glass/design-2" ]; then
+            TAG=glass-design-2
+          elif [ "${GITHUB_REF_NAME}" = "glass/design-1" ]; then
             TAG=glass-design-1
           else
             TAG=glass-latest

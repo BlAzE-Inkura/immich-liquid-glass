@@ -72,58 +72,58 @@ class ViewerBottomBar extends ConsumerWidget {
     return AnimatedSwitcher(
       duration: Durations.short4,
       child: Theme(
-              data: context.themeData.copyWith(
-                iconTheme: const IconThemeData(size: ImmichIconSize.md, color: Colors.white),
-                textTheme: context.themeData.textTheme.copyWith(
-                  labelLarge: context.themeData.textTheme.labelLarge?.copyWith(color: Colors.white),
+        data: context.themeData.copyWith(
+          iconTheme: const IconThemeData(size: ImmichIconSize.md, color: Colors.white),
+          textTheme: context.themeData.textTheme.copyWith(
+            labelLarge: context.themeData.textTheme.labelLarge?.copyWith(color: Colors.white),
+          ),
+        ),
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [Colors.black45, Colors.black12, Colors.transparent],
+                      stops: [0.0, 0.7, 1.0],
+                    ),
+                  ),
                 ),
               ),
-              child: Stack(
-                children: [
-                  const Positioned.fill(
-                    child: IgnorePointer(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.bottomCenter,
-                            end: Alignment.topCenter,
-                            colors: [Colors.black45, Colors.black12, Colors.transparent],
-                            stops: [0.0, 0.7, 1.0],
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!showingDetails && asset.isImage) OcrToggleButton(asset: asset),
+                    if (!showingDetails && asset.isVideo) VideoControls(videoPlayerName: asset.id),
+                    if (filmstrip != null) filmstrip!,
+                    if (!isReadonlyModeEnabled)
+                      GlassSurface(
+                        radius: GlassTokens.of(context).pillRadius,
+                        highlight: GlassHighlight.top,
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: ImmichColorOverride(
+                          color: Colors.white,
+                          child: IconTheme(
+                            data: const IconThemeData(size: 22, color: Colors.white),
+                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: actions),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (!showingDetails && asset.isImage) OcrToggleButton(asset: asset),
-                          if (!showingDetails && asset.isVideo) VideoControls(videoPlayerName: asset.id),
-                          if (filmstrip != null) filmstrip!,
-                          if (!isReadonlyModeEnabled)
-                            GlassSurface(
-                              radius: GlassTokens.of(context).pillRadius,
-                              highlight: GlassHighlight.top,
-                              padding: const EdgeInsets.symmetric(vertical: 2),
-                              child: ImmichColorOverride(
-                                color: Colors.white,
-                                child: IconTheme(
-                                  data: const IconThemeData(size: 22, color: Colors.white),
-                                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: actions),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -29,8 +29,9 @@ class SearchState {
   final List<BaseAsset> assets;
   final int? nextPage;
   final bool isLoading;
+  final bool hasError;
 
-  const SearchState({this.assets = const [], this.nextPage = 1, this.isLoading = false});
+  const SearchState({this.assets = const [], this.nextPage = 1, this.isLoading = false, this.hasError = false});
 }
 
 final paginatedSearchProvider = StateNotifierProvider<PaginatedSearchNotifier, SearchState>(
@@ -55,7 +56,7 @@ class PaginatedSearchNotifier extends StateNotifier<SearchState> {
       return;
     }
 
-    state = SearchState(assets: state.assets, nextPage: state.nextPage, isLoading: true);
+    state = SearchState(assets: state.assets, nextPage: state.nextPage, isLoading: true, hasError: false);
 
     final result = await _searchService.search(filter, state.nextPage!);
 
@@ -64,7 +65,7 @@ class PaginatedSearchNotifier extends StateNotifier<SearchState> {
     }
 
     if (result == null) {
-      state = SearchState(assets: state.assets, nextPage: state.nextPage);
+      state = SearchState(assets: state.assets, nextPage: state.nextPage, hasError: true);
       return;
     }
 
